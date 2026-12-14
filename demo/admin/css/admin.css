@@ -61,3 +61,24 @@ main > .content > #editor, main > .content > #dashboard { width:100%; max-width:
 .overview .overview-link{color:inherit;text-decoration:none;cursor:pointer}.overview .overview-link:hover{background:#f7f6fb}.overview .overview-link:focus-visible{outline:2px solid #b68b38;outline-offset:2px}.site img{border-radius:12px;object-fit:cover;aspect-ratio:206/138}
 
 .action.purchase-action{background:#e9c56e;color:#30251b;border:1px solid #d5ad53;font-weight:700}.purchase-dialog{position:fixed;box-sizing:border-box;width:min(560px,calc(100% - 32px));max-height:90vh;overflow:auto;border:0;border-radius:16px;padding:32px;background:#fff;color:#252136;box-shadow:0 20px 70px #0005}.purchase-dialog::backdrop{background:#17132699}.purchase-dialog h2{margin:0 28px 14px 0;font-size:23px}.purchase-dialog p{line-height:1.6}.purchase-close{position:absolute;right:14px;top:10px;border:0;background:none;font-size:28px;cursor:pointer}.purchase-buttons{display:grid;gap:10px;margin-top:22px}.purchase-buttons .action{white-space:normal;height:auto;padding:12px}.purchase-error:empty{display:none}
+
+/* Foksi */
+.foksi,.f-help{font:inherit;color:#30264f}
+.foksi{position:relative;box-sizing:border-box;width:min(100%,340px);margin:0 0 20px auto;background:#fff;border:1px solid #ded7ef;border-radius:20px;box-shadow:0 6px 22px #38215c20;text-align:left;padding:16px;font-size:14px;line-height:1.45}
+body>.foksi{position:fixed;right:16px;top:82px;width:min(340px,calc(100% - 32px));z-index:1000}
+.industry-dialog .foksi:after{content:"";position:absolute;bottom:-8px;left:40px;width:14px;height:14px;transform:rotate(45deg);background:white;border:solid #ded7ef;border-width:0 1px 1px 0}
+.foksi strong{display:block;font-size:16px;padding-right:25px;margin-bottom:5px}
+.foksi button,.f-help{border:0;background:transparent;color:#493b7a;font:inherit;font-weight:600;cursor:pointer;padding:7px}
+.foksi .f-close{position:absolute;top:4px;right:6px;font-size:21px}
+.f-nav{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+.f-nav small{color:#665d79}
+.foksi .f-next,.f-help{background:#493b7a;color:white;border-radius:10px;padding:8px 14px}
+.foksi button:hover,.f-help:hover{background:#ede8fa;color:#352863}
+.industry-dialog>.f-help{float:right}
+.industry-dialog:has(.foksi:not([hidden])){background:linear-gradient(155deg,#f1edfc,white 48%)}
+@media(min-width:740px){
+.industry-dialog:has(.foksi:not([hidden])){display:grid;grid-template-columns:1fr 315px;column-gap:14px}
+.industry-dialog .foksi:not([hidden]){grid-column:2;grid-row:1/4;align-self:start}
+.industry-dialog:has(.foksi:not([hidden])) h2{align-self:end}
+.industry-dialog:has(.foksi:not([hidden])) :is(.industry-grid,.industry-switch,.industry-apply,.industry-skip,.industry-error){grid-column:1/-1}
+}
