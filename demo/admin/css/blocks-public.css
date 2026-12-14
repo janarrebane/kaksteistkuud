@@ -1,0 +1,25 @@
+.public-block{margin:0 0 24px;min-width:0;overflow-wrap:anywhere}.public-pair{display:flex;gap:30px;align-items:flex-start}.public-pair>div:first-child{flex:1;min-width:0}.public-pair>.block-images{flex:0 0 var(--block-width,30%)}.public-pair.image-left>.block-images{order:-1}.block-images{display:flex;gap:15px}.block-images img{display:block;width:100%;min-width:0;height:auto;object-fit:contain;align-self:flex-start;cursor:zoom-in;flex:1 1 0}.public-pair .block-images img{flex:auto}.block-lightbox{border:0;background:transparent;max-width:95vw;max-height:95vh;padding:12px;color:white}.block-lightbox::backdrop{background:color-mix(in srgb,var(--lb-color) var(--lb-opacity),transparent)}.block-lightbox img{display:block;max-width:85vw;max-height:80vh;object-fit:contain}.block-lightbox button{display:block;margin:10px auto}@media(max-width:700px){.public-pair{display:block}.public-pair>.block-images{margin:15px 0}.block-images{flex-wrap:wrap}.block-images img{flex:1 1 40%;max-width:100%}}
+
+.block-images img{aspect-ratio:1 / 1;object-fit:cover;height:auto}
+
+ .cms-gallery .gallery-controls{display:flex;align-items:center;justify-content:center;gap:20px;margin-top:12px;color:#fff}.cms-gallery .gallery-controls button{display:grid;place-items:center;width:44px;height:44px;margin:0;padding:0;background:transparent!important;color:white;border:0!important;border-radius:50%!important;box-shadow:none;cursor:pointer;transition:background .18s,opacity .18s}.cms-gallery .gallery-controls button:hover{background:#ffffff18!important}.cms-gallery .gallery-controls button:focus-visible{outline:2px solid white;outline-offset:2px}.cms-gallery .gallery-controls span{font-size:14px;font-weight:400;font-variant-numeric:tabular-nums;color:#ddd}.cms-gallery .gallery-controls .gallery-close:not(:only-child){margin-left:8px}.cms-gallery [hidden]{display:none!important}.cms-gallery img{margin:auto;touch-action:pan-y}.catalog .catalog-listing{display:grid;grid-template-columns:minmax(0,32%) minmax(0,1fr);gap:40px;align-items:center;padding:30px 0;background:transparent;box-shadow:none;border:0;border-radius:0}.catalog .catalog-listing:not(:last-child){border-bottom:1px solid #d5d7d9}.catalog-listing img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}.catalog-listing h2{font-size:28px}.catalog-listing p{line-height:1.7;margin:12px 0}.catalog-listing .more{color:var(--primary-color);font-weight:700}@media(max-width:800px){.catalog .catalog-listing{grid-template-columns:1fr;gap:20px}}
+
+/* V33: original image proportions in mobile image rows only. */
+@media(max-width:700px){.public-image-row>.block-images{flex-direction:column;flex-wrap:nowrap}.public-image-row>.block-images>img{flex:none;width:100%;max-width:100%;height:auto;aspect-ratio:auto!important;object-fit:contain!important;object-position:center!important}}
+
+/* V34: uncropped detail photos without lightbox on mobile. */
+.catalog-detail-gallery .catalog-mobile-original{display:none}
+@media(max-width:700px){.catalog-detail-gallery .photo-open{display:none}.catalog-detail-gallery .thumbs{display:flex;flex-direction:column;gap:15px;margin-top:15px}.catalog-detail-gallery .thumbs:empty{display:none}.catalog-detail-gallery .catalog-mobile-original{display:block;width:100%;max-width:100%;height:auto;aspect-ratio:auto!important;object-fit:contain!important;object-position:center!important;cursor:default}}
+
+.gallery-image-title{color:white;max-width:min(45vw,400px);overflow-wrap:anywhere;text-align:center}.gallery-image-title[hidden]{display:none!important}
+
+.lightbox img,.block-lightbox img,.cms-gallery img{border-radius:var(--cms-light-radius,0px)!important;clip-path:inset(0 round var(--cms-light-radius,0px))!important}
+
+/* V73: identical pair sizing on all content pages */
+.public-pair>.block-images{min-width:0;width:var(--block-width,30%);max-width:var(--block-width,30%)}
+.public-pair>.block-images>img{width:100%;max-width:100%;aspect-ratio:1 / 1;object-fit:cover;border-radius:var(--cms-image-radius,12px)}
+@media(max-width:700px){.public-pair>.block-images{width:100%;max-width:100%}}
+
+/* Text flows around the image, including opted-in following text blocks. */
+@media(min-width:701px){.public-pair.public-flow-pair{display:flow-root}.public-pair.public-flow-pair>.block-images{float:right;margin:0 0 15px 30px}.public-pair.public-flow-pair.image-left>.block-images{float:left;margin:0 30px 15px 0}.public-flow-pair>.public-flow-text{margin-top:24px}.public-flow-pair>div:not(.block-images){display:block;overflow:visible}.public-flow-pair ul,.public-flow-pair ol{list-style-position:inside}}
+@media(max-width:700px){.public-flow-pair>.block-images{float:none}.public-flow-pair>.public-flow-text{margin-top:24px}}
