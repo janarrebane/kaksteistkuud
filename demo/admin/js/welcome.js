@@ -27,40 +27,124 @@ function installGuide(dialog){
      'Ahaa, tegeled IT ja tehnoloogiaga?', 'Ahaa, tegeled äri ja konsultatsiooniga?',
      'Ahaa, tegeled toitlustusega?', 'Valisid „Muu tegevusala“.'
    ];
-   const homeLink=document.querySelector('aside a[href="avaleht.html"]');
+   const page=Number(document.documentElement.dataset.page);
+   const routeKey='p2x-next';
+   const sections=()=>Array.from(document.querySelectorAll('.card .section:has(.arrow)'));
+   const visible=()=>sections().filter(row=>!row.querySelector('input')||row.querySelector('input').checked).map(row=>row.querySelector('b').textContent);
+   function overview(){
+     const names=visible();
+     const list=new Intl.ListFormat('et').format(names.map(n=>'„'+n+'“'));
+     return (names.length===1?'Praegu on nähtav ainult ':'Praegu on nähtavad ')+list+'. Avaleht on alati nähtav. Teisi osi saad lülitist näidata või peita.';
+   }
+   const steps=[
+     [0,'.card:has(.locked)','Mida külastaja näeb?',overview],
+     [0,'.section:has([onclick="go(3)"]) input','Kas pakud teenuseid?', 'Kirjelda, millega saad klienti aidata. Lisa teenused menüüs „Teenused“. Kui oled valmis, lülita „Teenused“ siin sisse.'],
+     [0,'.section:has([onclick="go(4)"]) input','Kas müüd tooteid?', 'Lisa menüüs „Tooted“ fotod, kirjeldused ja hinnad. Lülita „Tooted“ sisse, et kliendid saaksid valikut sirvida. Võid näidata ka teenuseid ja tooteid korraga.'],
+     [0,'.section:has(.locked) .arrow','Kust alustada?', 'Rea lõpus olev nool avab vastava lehe muutmiseks. Proovime koos! Vajuta avalehe noolt või vali „Edasi“.'],
+     [1,'#cms-fields','Ütle kohe, mida pakud', 'Kirjuta avalehe pealkirja, mida teed ja kellele. Näiteks „Rajame ja hooldame koduaedu Tartumaal“. Lisa pilt, mis näitab sinu töö tulemust.'],
+     [1,'#cms-frame','Vaata tulemust', 'Eelvaates näed, kuidas tekst ja pilt kokku sobivad. Kas külastaja saab kohe aru, mida pakud ja kuidas sinuga ühendust võtta?'],
+     [2,'#cms-fields','Kes on sinu ettevõtte taga?', 'Tutvusta lehel „Meist“ oma meeskonda ja kogemusi. Lisa päris foto ning üks näide tööst, mille üle oled uhke.'],
+     [3,'#catalog-fields','Lisa oma esimene teenus', 'Kirjuta teenuse nimi ja vali „Lisa teenus“. Selgita, mida klient saab, kui kaua töö kestab ja kuidas pakkumist küsida. Kui sa teenuseid ei paku, vali „Edasi“.'],
+     [4,'#catalog-fields','Too tooted esile', 'Sisesta toote nimi ja vali „Lisa toode“. Lisa selge foto, peamised omadused ja hind. Kui tooteid pole, võid selle sammu vahele jätta.'],
+     [5,'#cms-fields','Tee küsimine lihtsaks', 'Tagasisidevormi kaudu saab klient sulle kirjutada. Kontrolli, kuhu päringud peaksid jõudma. Demo ei saada päris kirju.'],
+     [6,'#cms-fields','Aita kliendil sind leida', 'Lisa telefon, e-post ja aadress. Kui võtad kliente kohapeal vastu, märgi ka lahtiolekuajad.'],
+     [7,'#editor .setting','Anna lehele oma nägu', 'Lisa logo ning vali ettevõttega sobivad värvid ja kirjatüüp. Kontrolli eelvaates, et tekst eristuks taustast ja nupud oleksid hästi nähtavad.'],
+     [8,'[data-k="seoTitle0"]','Kuidas sind otsingust leida?', 'Kirjuta igale lehele lühike pealkiri ja kirjeldus. Kasuta sõnu, millega klient sind otsiks, näiteks „Aiahooldus Tartus“. Siin saad seadistada ka külastuste analüüsi.'],
+     [0,'.card:has(.locked)','Kontrolli oma valikut', 'Lülita valmis jaotised sisse ja jäta pooleliolevad peitu. Lüliti muudab nähtavust, sinu sisestatud tekstid ja pildid jäävad alles.'],
+     [0,'.global-save','Salvesta oma töö', 'Vajuta „Salvesta“, et muudatused demokeskkonnas alles jääksid. Õpetus sinu eest midagi ei salvesta.'],
+     [0,'header [onclick="preview()"]','Vaata lehte kliendi pilguga', 'Pärast salvestamist vali „Vaata veebilehte“. Kontrolli tekste, pilte ja kontaktandmeid. Õpetuse jätkamiseks tule siia vahelehele tagasi.'],
+     [0,'.history-toggle','Tahad muudatuse tagasi võtta?', 'Kellaikoon avab muudatuste ajaloo. Sealt saad vaadata varasemaid muudatusi ja vajadusel eelmise seisu taastada.'],
+     [0,'aside a[href="abi.html"]','Kust leiad abi?', 'Külgmenüü „Abi“ avab otsinguga kasutusjuhendi. Ülariba „Abi“ toob minu õpetuse tagasi sinna, kus pooleli jäid.'],
+     [0,'.purchase-action','Oledki ringi peale teinud!', 'Kui soovid sellist kodulehte enda ettevõttele, vali „Soovin endale sellist kodulehte“. Võid ka demos edasi katsetada.']
+   ];
+   let target=null,industry=-1,pos=-1;
+   const title=guide.querySelector('strong'),copy=guide.querySelector('.f-copy');
+   const count=guide.querySelector('small');
    guide.hidden=true;
-   guide.classList.add('f-intro');
+   function clear(){
+     target?.classList.remove('p2x-focus');
+     target=null;
+     guide.classList.remove('p2x-left','p2x-bottom');
+   }
    function dismiss(){
      guide.hidden=true;
-     homeLink?.classList.remove('f-home-link');
-     help.focus();
+     clear();
+     sessionStorage.removeItem(routeKey);
+     help.focus({preventScroll:true});
    }
-   function renderHome(index,lesson){
-     localStorage.setItem(guideKey,'home:'+index+':'+Number(lesson));
+   function align(){
+     if(!target||guide.hidden)return;
+     const r=target.getBoundingClientRect();
+     const bottom=r.top+r.height/2<innerHeight/2;
+     guide.classList.toggle('p2x-bottom',bottom);
+     guide.classList.toggle('p2x-left',innerWidth>850&&r.left+r.width/2>innerWidth*.58);
+   }
+   window.addEventListener('resize',align);
+   window.addEventListener('scroll',align,{passive:true});
+   function showStep(n){
+     clear();
+     pos=n;
+     const step=steps[n];
+     const dest=step?step[0]:0;
+     localStorage.setItem(guideKey,'tour:'+industry+':'+n);
+     if(dest!==page){
+       sessionStorage.setItem(routeKey,String(n));
+       go(dest);
+       return;
+     }
      guide.hidden=false;
-     homeLink?.classList.toggle('f-home-link',lesson);
-     guide.querySelector('strong').textContent=lesson?'Alustame avalehest':prompts[index];
-     guide.querySelector('.f-copy').textContent=lesson?
-       'Vali vasakust menüüst „Avaleht“. Seal saad muuta oma kodulehe tekste ja pilte.':
-       'Hea valik! Kas jätkame õpetusega?';
-     back.textContent=lesson?'← Tagasi':'Saan ise hakkama';
-     next.textContent=lesson?'Selge':'Jah, jätkame →';
-     back.hidden=!prompts[index];
-     back.onclick=()=>lesson?renderHome(index,false):dismiss();
-     next.onclick=()=>lesson?dismiss():renderHome(index,true);
-     next.focus();
+     guide.classList.toggle('f-intro',!step);
+     back.hidden=n===0&&!prompts[industry];
+     back.textContent=step?'← Tagasi':'Saan ise hakkama';
+     next.textContent=!step?'Jah, jätkame →':n===steps.length-1?'Valmis':'Edasi →';
+     title.textContent=step?step[2]:prompts[industry];
+     copy.textContent=!step?'Hea valik! Kas jätkame õpetusega?':typeof step[3]==='function'?step[3]():step[3];
+     count.textContent=step?(n+1)+' / '+steps.length:'';
+     if(step){
+       target=document.querySelector(step[1])||document.querySelector('aside a.active');
+       if(target){
+         target.classList.add('p2x-focus');
+         target.scrollIntoView({block:'center',inline:'nearest'});
+         align();
+         requestAnimationFrame(align);
+       }
+     }
+     next.focus({preventScroll:true});
    }
+   document.addEventListener('change',()=>{if(pos===0&&!guide.hidden)copy.textContent=overview()});
+   document.addEventListener('click',e=>{
+     if(guide.hidden||pos<0)return;
+     const link=e.target.closest('aside a,.section .arrow');
+     if(!link)return;
+     const dest=link.matches('a')?Array.from(document.querySelectorAll('nav a')).indexOf(link):sections().indexOf(link.closest('.section'))+1;
+     const n=steps.findIndex(s=>s[0]===dest);
+     if(n>=0)sessionStorage.setItem(routeKey,String(n));
+   },true);
+   back.onclick=()=>pos<0?dismiss():showStep(pos-1);
+   next.onclick=()=>{
+     if(pos===steps.length-1){
+       localStorage.setItem(guideKey,'tour:'+industry+':0');
+       dismiss();
+     }else showStep(pos+1);
+   };
    offerGuide=index=>{
-     const paused=localStorage.getItem(guideKey)?.startsWith('paused');
-     localStorage.setItem(guideKey,'home:'+index+':0');
-     if(!paused)renderHome(index,false);
+     industry=index;
+     if(localStorage.getItem(guideKey)?.startsWith('paused'))localStorage.setItem(guideKey,'tour:'+industry+':0');
+     else showStep(-1);
    };
-   help.onclick=()=>{
-     const [,index,step]=(localStorage.getItem(guideKey)||'').split(':');
-     renderHome(Number(index),!prompts[index]||step==='1');
-   };
+   function resume(pending){
+     const [kind,index,step]=(localStorage.getItem(guideKey)||'').split(':');
+     industry=Number(index);
+     let n=pending!==null?Number(pending):kind==='tour'?Number(step):kind==='home'&&step==='0'?-1:0;
+     if(!steps[n]&&!(n===-1&&prompts[industry]))n=0;
+     showStep(n);
+   }
+   help.onclick=()=>resume(null);
    close.onclick=dismiss;
    guide.onkeydown=e=>{if(e.key==='Escape')dismiss()};
+   const pending=sessionStorage.getItem(routeKey);
+   sessionStorage.removeItem(routeKey);
+   if(pending!==null&&steps[Number(pending)]?.[0]===page)resume(pending);
    return;
  }
  const choices=dialog?.querySelector('.industry-grid');
@@ -110,7 +194,7 @@ function installGuide(dialog){
  guide.hidden=true;
  if(/^[012]$/.test(saved()))show(Number(saved()),false);
 }
-if(document.documentElement.dataset.page==='0')installGuide(null);
+installGuide(null);
 async function applyIndustry(p,selected,isSettings){
  const old=savedState();
  const existing=window.currentContent||JSON.parse(cmsStore.getItem('2799contentDraft')||'null')||old.content;

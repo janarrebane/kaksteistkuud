@@ -114,3 +114,11 @@ body>.foksi.f-intro{width:min(372px,calc(100% - 32px))}
  .f-intro .f-nav button{flex:1 0 auto}
 }
 aside a.f-home-link{outline:2px solid #f3ce79;outline-offset:-2px;background:#ffffff24}
+body>.foksi.p2x-left{left:18px;right:auto}
+body>.foksi.p2x-bottom{top:auto;bottom:5px}
+body .p2x-focus{outline:3px solid #7746c5!important;outline-offset:3px;box-shadow:0 0 0 6px #eadfff!important}
+aside .p2x-focus{outline-color:#ffdc81!important;outline-offset:-3px;box-shadow:none!important}
+@media(max-width:850px),(max-height:520px){
+ body>.foksi{top:26px;max-height:calc(100dvh - 55px);overflow:auto}
+ body>.foksi:before{top:0;width:54px;height:48px}
+}
