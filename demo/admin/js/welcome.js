@@ -18,33 +18,53 @@ function installGuide(dialog){
    document.querySelector('.history-toggle')?.after(help);
    document.body.append(guide);
  }
+ let current=0;
+ const choices=dialog?.querySelector('.industry-grid');
+ const colors=dialog?.querySelector('.industry-switch');
+ function position(step){
+   if(!dialog)return;
+   dialog.querySelector('.f-target')?.classList.remove('f-target');
+   dialog.classList.toggle('f-walk',step>0);
+   if(step<=0){help.after(guide);return}
+   const target=step===1?choices.querySelector('[data-choice="0"]'):colors;
+   target.classList.add('f-target');
+   (step===1?choices:colors).before(guide);
+   requestAnimationFrame(()=>{
+     if(dialog.open&&current===step&&!guide.hidden)
+       dialog.scrollTop+=guide.getBoundingClientRect().top-dialog.getBoundingClientRect().top-32;
+   });
+ }
  function show(step,focus=true){
+   current=step;
    localStorage.setItem(guideKey,String(step));
    guide.hidden=false;
    help.hidden=!!dialog;
-   guide.querySelector('strong').textContent=step?'Vali tegevusala':'Tere tulemast ka minu poolt!';
-   guide.querySelector('.f-copy').textContent=!step?'Mina olen Foksi. Näitan sulle, kuidas siin oma kodulehte luua. Kas alustame?':
-     dialog?'Vali kaheksa tegevusala seast oma ettevõttele sobiv. Värvide eelvaateks lülita all sisse „Näita värvivalikuid“. Seejärel vajuta „Loo minu kodulehe kujundus“.':
-     'Tegevusala valik on lõppenud. Kui soovid värve muuta, ava külgmenüüst „Seaded“.';
-   guide.querySelector('small').textContent=step?'2 / 2':'1 / 2';
+   guide.querySelector('strong').textContent=['Tere tulemast ka minu poolt!','Vali tegevusala','Vaata värve'][step];
+   guide.querySelector('.f-copy').textContent=step===0?'Mina olen Foksi. Näitan sulle, kuidas siin oma kodulehte luua. Kas alustame?':
+     !dialog?'Tegevusala valik on lõppenud. Värve saad muuta külgmenüüs „Seaded“.':
+     step===1?'Vali kaheksa tegevusala seast sobiv. Näiteks ehitusfirma puhul vali „Ehitus ja remont“.':
+     'Lülita sisse „Näita värvivalikuid“, et näha iga tegevusala värve. Kui valik sobib, vajuta „Loo minu kodulehe kujundus“.';
+   guide.querySelector('small').textContent=(step+1)+' / 3';
    back.hidden=!step;
-   next.textContent=step?(dialog?'Valima →':'Selge'):'Okei →';
-   next.onclick=()=>step?hide(dialog?.querySelector('.industry-choice')):show(1);
+   next.textContent=['Okei →','Edasi →','Selge'][step];
+   next.onclick=()=>step===2?hide(colors?.querySelector('input')):show(step+1);
+   position(step);
    if(focus)next.focus();
  }
  function hide(target){
-   localStorage.setItem(guideKey,'paused'+(back.hidden?'0':'1'));
+   localStorage.setItem(guideKey,'paused'+current);
    guide.hidden=true;
    help.hidden=false;
+   position(-1);
    (target||help).focus();
  }
- back.onclick=()=>show(0);
+ back.onclick=()=>show(current-1);
  close.onclick=()=>hide();
  guide.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();hide()}};
  const saved=()=>localStorage.getItem(guideKey)||'0';
- help.onclick=()=>show(Number(saved().endsWith('1')));
+ help.onclick=()=>show(Number(saved().slice(-1)));
  guide.hidden=true;
- if(dialog&&!saved().startsWith('paused'))show(Number(saved()==='1'),false);
+ if(dialog&&!saved().startsWith('paused'))show(Number(saved()),false);
 }
 if(document.documentElement.dataset.page==='0')installGuide(null);
 async function applyIndustry(p,selected,isSettings){
