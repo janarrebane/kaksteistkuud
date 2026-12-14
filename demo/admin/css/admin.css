@@ -113,3 +113,4 @@ body>.foksi.f-intro{width:min(372px,calc(100% - 32px))}
  .foksi.f-intro{padding:15px}
  .f-intro .f-nav button{flex:1 0 auto}
 }
+aside a.f-home-link{outline:2px solid #f3ce79;outline-offset:-2px;background:#ffffff24}
