@@ -1,5 +1,52 @@
 (()=>{
 const key='2799industryChosen';
+const guideKey='2799Foksi';
+function installGuide(dialog){
+ const guide=document.createElement('section'), help=document.createElement('button');
+ guide.className='foksi';
+ guide.setAttribute('aria-label','Foksi õpetus');
+ guide.innerHTML=`<button type="button" class="f-close" aria-label="Sulge õpetus">×</button>
+ <div aria-live="polite"><strong></strong><div class="f-copy"></div></div>
+ <div class="f-nav"><button type="button" class="f-back">← Tagasi</button><small></small><button type="button" class="f-next"></button></div>`;
+ const [close,back,next]=guide.querySelectorAll('button');
+ help.type='button';
+ help.className='f-help';
+ help.textContent='Abi';
+ help.title='Jätka Foksi õpetust';
+ if(dialog) dialog.prepend(help,guide);
+ else {
+   document.querySelector('.history-toggle')?.after(help);
+   document.body.append(guide);
+ }
+ function show(step,focus=true){
+   localStorage.setItem(guideKey,String(step));
+   guide.hidden=false;
+   help.hidden=!!dialog;
+   guide.querySelector('strong').textContent=step?'Vali tegevusala':'Tere tulemast ka minu poolt!';
+   guide.querySelector('.f-copy').textContent=!step?'Mina olen Foksi. Näitan sulle, kuidas siin oma kodulehte luua. Kas alustame?':
+     dialog?'Vali kaheksa tegevusala seast oma ettevõttele sobiv. Värvide eelvaateks lülita all sisse „Näita värvivalikuid“. Seejärel vajuta „Loo minu kodulehe kujundus“.':
+     'Tegevusala valik on lõppenud. Kui soovid värve muuta, ava külgmenüüst „Seaded“.';
+   guide.querySelector('small').textContent=step?'2 / 2':'1 / 2';
+   back.hidden=!step;
+   next.textContent=step?(dialog?'Valima →':'Selge'):'Okei →';
+   next.onclick=()=>step?hide(dialog?.querySelector('.industry-choice')):show(1);
+   if(focus)next.focus();
+ }
+ function hide(target){
+   localStorage.setItem(guideKey,'paused'+(back.hidden?'0':'1'));
+   guide.hidden=true;
+   help.hidden=false;
+   (target||help).focus();
+ }
+ back.onclick=()=>show(0);
+ close.onclick=()=>hide();
+ guide.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();hide()}};
+ const saved=()=>localStorage.getItem(guideKey)||'0';
+ help.onclick=()=>show(Number(saved().endsWith('1')));
+ guide.hidden=true;
+ if(dialog&&!saved().startsWith('paused'))show(Number(saved()==='1'),false);
+}
+if(document.documentElement.dataset.page==='0')installGuide(null);
 async function applyIndustry(p,selected,isSettings){
  const old=savedState();
  const existing=window.currentContent||JSON.parse(cmsStore.getItem('2799contentDraft')||'null')||old.content;
@@ -16,6 +63,7 @@ if(document.querySelector(".industry-dialog"))return;
 const choices=[['Ehitus ja remont','hammer','#172c46','#182333','#f4f1eb','#ffffff','#94703e'],['Ilu ja heaolu','sparkles','#855568','#30242a','#f7edf0','#ffffff','#855568'],['Transport ja logistika','truck','#155565','#172d35','#e8f1f2','#ffffff','#155565'],['Loodus ja aiandus','leaf','#144436','#15171a','#e8efec','#ffffff','#144436'],['IT ja tehnoloogia','monitor','#3349a0','#20243a','#edf0fa','#ffffff','#3349a0'],['Äri ja konsultatsioon','briefcase','#30343b','#202328','#f1ede6','#ffffff','#806747'],['Toitlustus','utensils','#8b4934','#382820','#f8eee5','#ffffff','#8b4934'],['Muu tegevusala','grid','#62439a','#252033','#eae5f2','#ffffff','#62439a']];
 const paths={hammer:'M14 5l5 5-3 3-5-5z M13 10L4 19l2 2 9-9 M13 4l3-2 6 6-2 3',sparkles:'M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z',truck:'M2 5h13v13H2z M15 10h4l3 4v4h-7 M5 18v3 M18 18v3',leaf:'M3 21C3 8 8 3 21 3c0 13-5 18-15 15 M3 21L15 9',monitor:'M2 3h20v14H2z M12 17v4 M7 21h10',briefcase:'M2 7h20v14H2z M8 7V3h8v4 M2 13h20',utensils:'M4 2v7q0 4 4 4t4-4V2 M8 2v20 M20 2q-5 5-5 11h5v9z',grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z'};
 const dlg=document.createElement('dialog');dlg.className='industry-dialog'+(isSettings?' palette-only show-colors':'');dlg.innerHTML=`<h2>${isSettings?"Vali teemavärvidest":"Tere tulemast!"}</h2>${isSettings?'':'<h3>Millega sinu ettevõte tegeleb?</h3><p>Vali tegevusala ja kohandame kodulehe värvid, banneripildi ja Meist foto sinu ettevõttele sobivaks.</p>'}<div class="industry-grid" role="group" aria-label="${isSettings?'Värvipaletid':'Tegevusala'}">${choices.map((p,i)=>`<button type="button" class="industry-choice" data-choice="${i}" aria-pressed="false" aria-label="${isSettings?'Värvipalett '+(i+1):p[0]}"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[p[1]]}"/></svg>${p[0]}</span><span class="industry-swatches" aria-hidden="${!isSettings}">${p.slice(2).map(c=>`<i style="background:${c}"></i>`).join('')}</span></button>`).join('')}</div><label class="section industry-switch"><input type="checkbox" role="switch"><span>Näita värvivalikuid</span></label><button type="button" class="industry-apply" disabled>${isSettings?"Rakenda teemavärvid":"Loo minu kodulehe kujundus"}</button><button type="button" class="industry-skip">${isSettings?"Loobu":"Jäta vahele – kujundan ise"}</button><p class="industry-error" role="alert"></p>`;
+if(!isSettings)installGuide(dlg);
 document.body.append(dlg);let selected=-1;const apply=dlg.querySelector('.industry-apply'),skip=dlg.querySelector('.industry-skip');const toggle=dlg.querySelector('.industry-switch input');toggle.onchange=()=>{const show=toggle.checked;dlg.classList.toggle('show-colors',show);dlg.querySelectorAll('.industry-swatches').forEach(el=>el.setAttribute('aria-hidden',String(!show)))};function finish(){if(!isSettings)localStorage.setItem(key,'1');dlg.close();dlg.remove()}dlg.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>{selected=Number(b.dataset.choice);dlg.querySelectorAll('[data-choice]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));apply.disabled=false});skip.onclick=finish;dlg.addEventListener('cancel',e=>{e.preventDefault();finish()});apply.onclick=async()=>{if(selected<0)return;apply.disabled=skip.disabled=true;try{await applyIndustry(choices[selected],selected,isSettings);finish();if(!isSettings)notify('✓ Kodulehe kujundus uuendatud')}catch(e){dlg.querySelector('.industry-error').textContent='Värvide salvestamine ebaõnnestus. Proovi uuesti.';apply.disabled=skip.disabled=false}};dlg.showModal();
 };
 if(Number(document.documentElement.dataset.page||0)===0&&!localStorage.getItem(key))window.openIndustryDialog();
