@@ -4,7 +4,7 @@ const guideKey='2799Foksi';
 function installGuide(dialog){
  const guide=document.createElement('section'), help=document.createElement('button');
  guide.className='foksi';
- guide.setAttribute('aria-label','Foksi õpetus');
+ guide.setAttribute('aria-label','p2x-i õpetus');
  guide.innerHTML=`<button type="button" class="f-close" aria-label="Sulge õpetus">×</button>
  <div aria-live="polite"><strong></strong><div class="f-copy"></div></div>
  <div class="f-nav"><button type="button" class="f-back">← Tagasi</button><small></small><button type="button" class="f-next"></button></div>`;
@@ -12,7 +12,7 @@ function installGuide(dialog){
  help.type='button';
  help.className='f-help';
  help.textContent='Abi';
- help.title='Jätka Foksi õpetust';
+ help.title='Jätka p2x-i õpetust';
  if(dialog) dialog.prepend(help,guide);
  else {
    document.querySelector('.history-toggle')?.after(help);
@@ -39,13 +39,14 @@ function installGuide(dialog){
    localStorage.setItem(guideKey,String(step));
    guide.hidden=false;
    help.hidden=!!dialog;
-   guide.querySelector('strong').textContent=['Tere tulemast ka minu poolt!','Vali tegevusala','Vaata värve'][step];
-   guide.querySelector('.f-copy').textContent=step===0?'Mina olen Foksi. Näitan sulle, kuidas siin oma kodulehte luua. Kas alustame?':
+   guide.querySelector('strong').textContent=['Tere, mina olen p2x!','Vali tegevusala','Vaata värve'][step];
+   guide.querySelector('.f-copy').textContent=step===0?'Näitan sulle, kuidas oma kodulehte luua ja külgriba kasutada. Kas alustame?':
      !dialog?'Tegevusala valik on lõppenud. Värve saad muuta külgmenüüs „Seaded“.':
      step===1?'Vali kaheksa tegevusala seast sobiv. Näiteks ehitusfirma puhul vali „Ehitus ja remont“.':
      'Lülita sisse „Näita värvivalikuid“, et näha iga tegevusala värve. Kui valik sobib, vajuta „Loo minu kodulehe kujundus“.';
    guide.querySelector('small').textContent=(step+1)+' / 3';
-   back.hidden=!step;
+   guide.classList.toggle('f-intro',step===0);
+   back.textContent=step?'← Tagasi':'Saan ise hakkama';
    next.textContent=['Okei →','Edasi →','Selge'][step];
    next.onclick=()=>step===2?hide(colors?.querySelector('input')):show(step+1);
    position(step);
@@ -58,7 +59,7 @@ function installGuide(dialog){
    position(-1);
    (target||help).focus();
  }
- back.onclick=()=>show(current-1);
+ back.onclick=()=>current?show(current-1):hide();
  close.onclick=()=>hide();
  guide.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();hide()}};
  const saved=()=>localStorage.getItem(guideKey)||'0';
