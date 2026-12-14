@@ -40,7 +40,7 @@ function installGuide(dialog){
    guide.hidden=false;
    help.hidden=!!dialog;
    guide.querySelector('strong').textContent=['Tere, mina olen p2x!','Vali tegevusala','Vaata värve'][step];
-   guide.querySelector('.f-copy').textContent=step===0?'Näitan sulle, kuidas oma kodulehte luua ja külgriba kasutada. Kas alustame?':
+   guide.querySelector('.f-copy').textContent=step===0?'Näitan sulle, kuidas oma kodulehekülg luua. Kas alustame?':
      !dialog?'Tegevusala valik on lõppenud. Värve saad muuta külgmenüüs „Seaded“.':
      step===1?'Vali kaheksa tegevusala seast sobiv. Näiteks ehitusfirma puhul vali „Ehitus ja remont“.':
      'Lülita sisse „Näita värvivalikuid“, et näha iga tegevusala värve. Kui valik sobib, vajuta „Loo minu kodulehe kujundus“.';
