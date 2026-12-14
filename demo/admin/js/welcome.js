@@ -43,7 +43,7 @@ function installGuide(dialog){
      [0,'.section:has(.locked) .arrow','Kust alustada?', 'Rea lõpus olev nool avab vastava lehe muutmiseks. Proovime koos! Vajuta avalehe noolt või vali „Edasi“.'],
      [1,'#cms-fields','Ütle kohe, mida pakud', 'Kirjuta avalehe pealkirja, mida teed ja kellele. Näiteks „Rajame ja hooldame koduaedu Tartumaal“. Lisa pilt, mis näitab sinu töö tulemust.'],
      [1,'#cms-frame','Vaata tulemust', 'Eelvaates näed, kuidas tekst ja pilt kokku sobivad. Kas külastaja saab kohe aru, mida pakud ja kuidas sinuga ühendust võtta?'],
-     [2,'#cms-fields','Kes on sinu ettevõtte taga?', 'Tutvusta lehel „Meist“ oma meeskonda ja kogemusi. Lisa päris foto ning üks näide tööst, mille üle oled uhke.'],
+     [2,'[data-field="meist:0"]','Lingi nimi menüüs','Siin lood oma „Meist“ lehe. Pane menüülingile nimi, näiteks „Meie lugu“ või „Meeskond“.'],
      [3,'#catalog-fields','Lisa oma esimene teenus', 'Kirjuta teenuse nimi ja vali „Lisa teenus“. Selgita, mida klient saab, kui kaua töö kestab ja kuidas pakkumist küsida. Kui sa teenuseid ei paku, vali „Edasi“.'],
      [4,'#catalog-fields','Too tooted esile', 'Sisesta toote nimi ja vali „Lisa toode“. Lisa selge foto, peamised omadused ja hind. Kui tooteid pole, võid selle sammu vahele jätta.'],
      [5,'#cms-fields','Tee küsimine lihtsaks', 'Tagasisidevormi kaudu saab klient sulle kirjutada. Kontrolli, kuhu päringud peaksid jõudma. Demo ei saada päris kirju.'],
@@ -65,7 +65,16 @@ function installGuide(dialog){
    ];
    const extra={
      1:[['#cms-fields','Anna külastajale järgmine samm','Lisa lühike tutvustus ja kutse ühendust võtta. Näiteks „Küsi oma aia jaoks pakkumist“.']],
-     2:[['#cms-fields','Ehita lugu osade kaupa','Lisa pealkiri, tekst või pildirida. Tõsta kõige olulisem info ettepoole ja kontrolli tulemust eelvaates.']],
+     2:[
+       ['[data-field="meist:showTitle"]','Kas näitame ka pealkirja?', 'Märgi „Kuva lehe pealkiri“, et menüülingi nimi ilmuks ka lehe ülaossa. Kui eemaldad linnukese, jääb link menüüsse alles.'],
+       ['[data-field="meist:1"]','Tutvusta end avalehel','Kirjuta paari lausega, kes te olete ja mida oma klientidele pakute. Seda lühitutvustust näeb külastaja avalehel.'],
+       ['[data-field="index:42"]','Lisa tutvustuse juurde foto','Vali avalehele pilt oma meeskonnast või tehtud tööst. Kontrolli eelvaates, kuidas foto ja tutvustus kokku sobivad.'],
+       ['.block-tools','Pane „Meist“ leht kokku','Siin algab eraldi „Meist“ lehe sisu. Valida saad nelja komponendi vahel. Need on „Pealkiri“, „Tekst“, „Pilt ja tekst“ ning „Pildirida“. Võid neid lisada endale sobivas järjekorras ja korduvalt.'],
+       ['.block-tools button:nth-child(1)','Pealkiri','Vali „Pealkiri“ ja kirjuta näiteks „Kuidas me alustasime“. Pealkirjade stiili saad muuta seadetes vahekaardil „Tekst ja lingid“.'],
+       ['.block-tools button:nth-child(2)','Tekst','Vali „Tekst“, et avada tekstiredaktor. Märgi tekst ja kasuta tööriistariba, et muuta kirjastiili, joondada teksti või lisada link. Nupp „Tx“ eemaldab valitud teksti vorminduse.'],
+       ['.block-tools button:nth-child(3)','Pilt ja tekst','Lisa foto ja kirjuta selle kõrvale tekst. Sama tekstiredaktor aitab sul seda vormindada. Nupuga „Pilt paremal“ või „Pilt vasakul“ saad foto teisele poole tõsta.'],
+       ['.block-tools button:nth-child(4)','Pildirida','Soovid näidata mitut fotot kõrvuti? Vali „Pildirida“ ja lisa näiteks pilte oma meeskonnast või valminud töödest.']
+     ],
      3:[['#catalog-fields','Näita oma töö tulemust','Lisa tehtud töö foto ja hind. Kui hind sõltub tellimusest, kirjelda, mida klient võiks pakkumise saamiseks täpsustada. Teenused saad nähtavaks teha startlehel.']],
      4:[['#catalog-fields','Tee valimine lihtsaks','Näita toodet eri nurkade alt ja kirjelda selle mõõte või materjali. Et kliendid tooteid näeksid, lülita „Tooted“ startlehel sisse.']],
      5:[['#cms-fields','Millist infot sa vajad?', 'Ütle vormi juures, mida klient võiks täpsustada. Näiteks „Kirjelda oma aeda ja lisa asukoht“.']],
