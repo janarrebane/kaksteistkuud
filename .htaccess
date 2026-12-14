@@ -1,0 +1,13 @@
+# Apache 2.4: extensionless public and admin URLs.
+DirectoryIndex index.html
+RewriteEngine On
+# Redirect only browser requests, not internal rewrites. Preserve query strings.
+RewriteCond %{THE_REQUEST} \s(/(?:[^?\s]*/)?)index\.html[?\s] [NC]
+RewriteRule ^(?:.*/)?index\.html$ %1 [R=302,L,NE]
+RewriteCond %{THE_REQUEST} \s(/[^?\s]+)\.html[?\s] [NC]
+RewriteRule ^.+\.html$ %1 [R=302,L,NE]
+# Serve existing HTML pages without exposing their extension.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}.html -f
+RewriteRule ^(.+)$ $1.html [END]
