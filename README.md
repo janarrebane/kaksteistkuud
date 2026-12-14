@@ -1,3 +1,0 @@
-# kaksteistkuud
-
-Minu veebilehe arendusprojekt.
