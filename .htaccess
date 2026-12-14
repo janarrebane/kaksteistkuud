@@ -1,0 +1,8 @@
+# Public sales pages only; do not rewrite the separate demo/admin application.
+DirectoryIndex index.html
+RewriteEngine On
+RewriteCond %{THE_REQUEST} \s/+[^\s?]*index\.html[?\s] [NC]
+RewriteRule ^index\.html$ ./ [R=301,L]
+RewriteCond %{THE_REQUEST} \s/+[^\s?]+\.html[?\s] [NC]
+RewriteRule ^(miks-2799|soovin-enamat|privaatsuspoliitika|teenuse-tingimused)\.html$ $1 [R=301,L]
+RewriteRule ^(miks-2799|soovin-enamat|privaatsuspoliitika|teenuse-tingimused)$ $1.html [L]
