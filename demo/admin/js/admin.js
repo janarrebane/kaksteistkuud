@@ -5,8 +5,63 @@ async function saveAll(){try{await Promise.all([...cmsUploads]);const old=savedS
 document.addEventListener('click',e=>{const a=e.target.closest('nav a');if(a&&a.href&&!e.ctrlKey&&!e.metaKey){e.preventDefault();cmsStore.flush().then(()=>location.href=a.href).catch(()=>notify('Salvestamine ebaõnnestus.'))}},true);
 async function exportJSON(){try{await Promise.all([...cmsUploads]);await cmsStore.flush();const old=savedState();const state={content:window.currentContent||JSON.parse(cmsStore.getItem("2799contentDraft")||"null")||old.content,settings:typeof cfg!=="undefined"?{...cfg}:JSON.parse(cmsStore.getItem("2799draft")||"null")||old.settings};const clean=JSON.parse(JSON.stringify(state),(k,v)=>/password|passwd|salasõna|parool|smtpPass/i.test(k)?undefined:v);const url=URL.createObjectURL(new Blob([JSON.stringify(clean,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='2799-koduleht.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);return true}catch(e){notify('JSON-faili loomine ebaõnnestus.');return false}}
 async function resetAll(){if(!confirm('Kustuta kõik andmed?\nKõik salvestatud ja salvestamata muudatused kustutatakse. Seda ei saa tagasi võtta.'))return;try{await Promise.allSettled([...cmsUploads]);await cmsStore.flush().catch(()=>{});for(const k of ['2799saved','2799contentDraft','2799draft','2799content','2799settings','2799publishedContent','2799publishedSettings']){localStorage.removeItem(k);sessionStorage.removeItem(k)}for(const k of ['2799saved','2799contentDraft','2799draft','2799history'])await cmsStore.removeItem(k);pages.forEach((_,i)=>localStorage.removeItem('p2x-page-'+i));localStorage.removeItem('2799Foksi');localStorage.removeItem('2799industryChosen');localStorage.setItem('2799signal',String(Date.now()));location.reload()}catch(e){notify('Andmete kustutamine ebaõnnestus.')}}
-{const header=document.querySelector('main > header');if(header){const anchor=header.querySelector('button');for(const [label,fn,cls] of [['Soovin endale sellist kodulehte',purchaseDialog,'action purchase-action'],['Kustuta andmed',resetAll,'action danger']]){const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=label;b.onclick=fn;header.insertBefore(b,anchor)}}}
+{const header=document.querySelector('main > header');if(header){const anchor=header.querySelector('button');for(const [label,fn,cls] of [['Soovin endale sellist kodulehte',openPurchaseForm,'action purchase-action'],['Kustuta andmed',resetAll,'action danger']]){const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=label;b.onclick=fn;if(fn===openPurchaseForm){b.setAttribute('aria-controls','purchase-panel');b.setAttribute('aria-expanded','false')}header.insertBefore(b,anchor)}}}
 
-// Tellimislehe aadress tuleb enne avaldamist kinnitada.
-const purchaseURL='https://2799.ee/tellimine.html';
-function purchaseDialog(){const d=document.createElement('dialog');d.className='purchase-dialog';d.innerHTML=`<button type="button" class="purchase-close" aria-label="Sulge">×</button><h2>Sinu tulevane koduleht ootab sind!</h2><p>Salvesta enda sisestatud tekstid, pildid ja kujundusseaded. Pärast kodulehe ostmist saad varukoopia oma uude halduskeskkonda üles laadida, kui andmete taastamise võimalus on ühendatud.</p><div class="purchase-buttons"><button type="button" class="action purchase-action">Salvesta minu töö ja jätka ostuga</button><button type="button" class="action">Jätka ostuga ilma salvestamata</button></div><p role="status" class="purchase-error"></p>`;document.body.append(d);const [close,save,skip]=d.querySelectorAll('button');close.onclick=()=>d.close();d.addEventListener('close',()=>d.remove());save.onclick=async()=>{save.disabled=skip.disabled=true;if(await exportJSON()){location.href=purchaseURL}else{d.querySelector('.purchase-error').textContent='Varukoopia loomine ebaõnnestus. Proovi uuesti.';save.disabled=skip.disabled=false}};skip.onclick=()=>location.href=purchaseURL;d.showModal();}
+// The demo does not send order details or take payments.
+function openPurchaseForm(event) {
+  const button = event.currentTarget;
+  const header = button.closest('header');
+  const content = header?.parentElement.querySelector(':scope > .content:not(.purchase-content)');
+  if (!content) return;
+  let panel = document.getElementById('purchase-panel');
+  if (!panel) {
+    panel = document.createElement('section');
+    panel.id = 'purchase-panel';
+    panel.className = 'content purchase-content';
+    panel.setAttribute('aria-labelledby', 'purchase-heading');
+    panel.innerHTML = `
+      <div class="card purchase-card">
+        <button type="button" class="action purchase-back">← Tagasi muutma</button>
+        <h1 id="purchase-heading" tabindex="-1">Telli oma koduleht</h1>
+        <p>Ühekordne hind: <strong>27,99 €</strong></p>
+        <p id="purchase-demo-note" class="purchase-demo-note">Demovorm. Andmeid ei saadeta ja makset ei võeta.</p>
+        <form class="purchase-form" aria-describedby="purchase-demo-note">
+          <label>Sinu nimi <input name="name" autocomplete="name" required maxlength="120"></label>
+          <label>E-posti aadress <input type="email" name="email" autocomplete="email" required maxlength="254"></label>
+          <label>Ettevõtte nimi (valikuline) <input name="company" autocomplete="organization" maxlength="160"></label>
+          <label>Telefon (valikuline) <input type="tel" name="phone" autocomplete="tel" maxlength="40"></label>
+          <div class="purchase-buttons">
+            <button type="submit" class="action purchase-action">Kontrolli tellimuse andmeid</button>
+            <button type="button" class="action purchase-backup">Laadi alla oma töö varukoopia</button>
+          </div>
+          <p class="purchase-status" role="status"></p>
+        </form>
+      </div>`;
+    content.after(panel);
+    const form = panel.querySelector('form');
+    const status = panel.querySelector('.purchase-status');
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      status.textContent = 'Andmed on vormis olemas. Tellimust ei esitatud: makselahendus pole ühendatud.';
+    });
+    form.addEventListener('input', () => { status.textContent = ''; });
+    panel.querySelector('.purchase-backup').addEventListener('click', async event => {
+      const backup = event.currentTarget;
+      backup.disabled = true;
+      const exported = await exportJSON();
+      backup.disabled = false;
+      status.textContent = exported ? 'Varukoopia allalaadimine algas.' : 'Varukoopia loomine ebaõnnestus. Proovi uuesti.';
+    });
+    panel.querySelector('.purchase-back').addEventListener('click', () => {
+      panel.hidden = true;
+      content.hidden = false;
+      button.setAttribute('aria-expanded', 'false');
+      button.focus();
+    });
+  }
+  content.hidden = true;
+  panel.hidden = false;
+  button.setAttribute('aria-expanded', 'true');
+  panel.querySelector('h1').focus({preventScroll: true});
+  panel.scrollIntoView({block: 'start'});
+}
