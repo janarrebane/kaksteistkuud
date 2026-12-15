@@ -26,12 +26,29 @@ function openPurchaseForm(event) {
         <p>Ühekordne hind: <strong>27,99 €</strong></p>
         <p id="purchase-demo-note" class="purchase-demo-note">Demovorm. Andmeid ei saadeta ja makset ei võeta.</p>
         <form class="purchase-form" aria-describedby="purchase-demo-note">
-          <label>Sinu nimi <input name="name" autocomplete="name" required maxlength="120"></label>
-          <label>E-posti aadress <input type="email" name="email" autocomplete="email" required maxlength="254"></label>
-          <label>Ettevõtte nimi (valikuline) <input name="company" autocomplete="organization" maxlength="160"></label>
-          <label>Telefon (valikuline) <input type="tel" name="phone" autocomplete="tel" maxlength="40"></label>
-          <div class="purchase-buttons">
+          <fieldset class="purchase-domain">
+            <legend>Kas sul on domeen juba olemas?</legend>
+            <div class="purchase-domain-choices">
+              <label><input type="radio" name="hasDomain" value="yes" required> Jah</label>
+              <label><input type="radio" name="hasDomain" value="no" required> Ei</label>
+            </div>
+            <div class="purchase-domain-address" hidden>
+              <label for="purchase-domain-name">Domeeni aadress</label>
+              <input id="purchase-domain-name" name="domain" type="text" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="260" placeholder="minuettevote.ee" aria-describedby="purchase-domain-help" disabled>
+              <small id="purchase-domain-help">Seda aadressi läheb vaja hiljem domeeni omandi kinnitamiseks.</small>
+            </div>
+          </fieldset>
+          <fieldset class="purchase-details" hidden disabled>
+            <legend>Tellija andmed</legend>
+            <div class="purchase-details-grid">
+              <label>Sinu nimi <input name="name" autocomplete="name" required maxlength="120"></label>
+              <label>E-posti aadress <input type="email" name="email" autocomplete="email" required maxlength="254"></label>
+              <label>Ettevõtte nimi (valikuline) <input name="company" autocomplete="organization" maxlength="160"></label>
+              <label>Telefon (valikuline) <input type="tel" name="phone" autocomplete="tel" maxlength="40"></label>
+            </div>
             <button type="submit" class="action purchase-action">Kontrolli tellimuse andmeid</button>
+          </fieldset>
+          <div class="purchase-buttons">
             <button type="button" class="action purchase-backup">Laadi alla oma töö varukoopia</button>
           </div>
           <p class="purchase-status" role="status"></p>
@@ -40,8 +57,32 @@ function openPurchaseForm(event) {
     content.after(panel);
     const form = panel.querySelector('form');
     const status = panel.querySelector('.purchase-status');
+    const domain = form.querySelector('#purchase-domain-name');
+    const domainAddress = form.querySelector('.purchase-domain-address');
+    const details = form.querySelector('.purchase-details');
+    const updateDomainFields = () => {
+      const answer = form.querySelector('[name="hasDomain"]:checked')?.value;
+      const needsDomain = answer === 'yes';
+      domainAddress.hidden = domain.disabled = !needsDomain;
+      domain.required = needsDomain;
+      domain.setCustomValidity('');
+      details.hidden = details.disabled = !answer;
+    };
+    form.querySelectorAll('[name="hasDomain"]').forEach(radio =>
+      radio.addEventListener('change', updateDomainFields));
+    updateDomainFields();
+    domain.addEventListener('input', () => domain.setCustomValidity(''));
     form.addEventListener('submit', event => {
       event.preventDefault();
+      if (!domain.disabled) {
+        const name = parsePurchaseDomain(domain.value);
+        if (!name) {
+          domain.setCustomValidity('Sisesta domeeni aadress, näiteks minuettevote.ee.');
+          domain.reportValidity();
+          return;
+        }
+        domain.value = name;
+      }
       status.textContent = 'Andmed on vormis olemas. Tellimust ei esitatud: makselahendus pole ühendatud.';
     });
     form.addEventListener('input', () => { status.textContent = ''; });
@@ -64,4 +105,19 @@ function openPurchaseForm(event) {
   button.setAttribute('aria-expanded', 'true');
   panel.querySelector('h1').focus({preventScroll: true});
   panel.scrollIntoView({block: 'start'});
+}
+
+// Validate the address format only; ownership verification happens separately.
+function parsePurchaseDomain(value) {
+  const name = value.trim().replace(/^https?:\/\//i, '').replace(/\/$/, '');
+  if (!name || /[\s\/\\:@?#%]/u.test(name)) return '';
+  try {
+    const host = new URL('https://' + name).hostname.toLowerCase().replace(/\.$/, '');
+    if (host.length > 253) return '';
+    const labels = host.split('.');
+    if (labels.length < 2 || !/[a-z]/.test(labels.at(-1))) return '';
+    return labels.every(label => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label)) ? host : '';
+  } catch {
+    return '';
+  }
 }
